@@ -10,6 +10,7 @@ public class GameManager : MonoBehaviour
     public Action OnFormattingChange;
 
     private DataSaver dataSaver = new();
+    private readonly ITimeProvider timeProvider = new SystemTimeProvider();
     [HideInInspector] public Data data = new Data();
 
     //star
@@ -29,7 +30,28 @@ public class GameManager : MonoBehaviour
     {
         SaveData saveData = dataSaver.LoadGameData().SaveData;
         data = DataConverter.FromSave(saveData);
-        
+        SetStarGain();
+        ApplyOfflineProgress();
+        Save();
+    }
+
+    private void ApplyOfflineProgress()
+    {
+        long nowTicks = timeProvider.UtcNow.Ticks;
+        if (data.lastSaveUtcTicks <= 0 || data.lastSaveUtcTicks >= nowTicks) return;
+
+        // The online production coroutines award progress once per second.
+        double secondsAway = (nowTicks - data.lastSaveUtcTicks) / TimeSpan.TicksPerSecond;
+        if (secondsAway <= 0) return;
+
+        double multiplierIncrease = data.produceStarGainMult ? data.starGainMultRate : 0;
+        double gainPerMultiplier = data.baseStarGain * data.planetStargainMult;
+
+        // Each second uses the current multiplier, then the multiplier increases.
+        double extraMultiplier = multiplierIncrease * secondsAway * (secondsAway - 1) / 2;
+        data.stars += gainPerMultiplier * (data.starGainMult * secondsAway + extraMultiplier);
+        data.starGainMult += multiplierIncrease * secondsAway;
+        SetStarGain();
     }
     void Start()
     {
@@ -223,6 +245,7 @@ public class GameManager : MonoBehaviour
 
     private void Save()
     {
+        data.lastSaveUtcTicks = timeProvider.UtcNow.Ticks;
         SaveData saveData = DataConverter.ToSave(data);
         dataSaver.SaveGameData(saveData);
     }

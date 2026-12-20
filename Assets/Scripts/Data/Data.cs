@@ -13,6 +13,9 @@ public enum AutobuyerType
 [System.Serializable]
 public class Data
 {
+    // UTC ticks at the last save. Zero means no timestamp has been recorded yet.
+    public long lastSaveUtcTicks;
+
     //notation
     public notationType currentNotation = notationType.shortend;
 
@@ -50,6 +53,8 @@ public class Data
 [System.Serializable]
 public class SaveData
 {
+    public long lastSaveUtcTicks;
+
     //notation
     public notationType currentNotation;
 

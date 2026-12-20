@@ -6,18 +6,23 @@ public static class DataConverter
     {
         return new SaveData
         {
+            lastSaveUtcTicks = data.lastSaveUtcTicks,
             currentNotation = data.currentNotation,
 
             stars = data.stars.ToString("R"),
             baseStarGain = data.baseStarGain.ToString("R"),
             starGainMult = data.starGainMult.ToString("R"),
             starGainMultRate = data.starGainMultRate.ToString("R"),
+            produceStarGainMult = data.produceStarGainMult,
+            starPlanetGainIncrease = data.starPlanetGainIncrease.ToString("R"),
             totalStarGain = data.totalStarGain.ToString("R"),
 
             planets = data.planets.ToString("R"),
             planetStargainMult = data.planetStargainMult.ToString("R"),
             planetGainBonus = data.planetGainBonus.ToString("R"),
             planetGainMult = data.planetGainMult.ToString("R"),
+            planetStarGainPower = data.planetStarGainPower.ToString("R"),
+            nova = data.nova.ToString("R"),
 
             milestones = data.milestones,
 
@@ -34,18 +39,23 @@ public static class DataConverter
     {
         Data data = new Data
         {
+            lastSaveUtcTicks = saveData.lastSaveUtcTicks,
             currentNotation = saveData.currentNotation,
 
             stars = double.Parse(saveData.stars),
             baseStarGain = double.Parse(saveData.baseStarGain),
             starGainMult = double.Parse(saveData.starGainMult),
             starGainMultRate = double.Parse(saveData.starGainMultRate),
+            produceStarGainMult = saveData.produceStarGainMult,
+            starPlanetGainIncrease = double.Parse(saveData.starPlanetGainIncrease),
             totalStarGain = double.Parse(saveData.totalStarGain),
 
             planets = double.Parse(saveData.planets),
             planetStargainMult = double.Parse(saveData.planetStargainMult),
             planetGainBonus = double.Parse(saveData.planetGainBonus),
             planetGainMult = double.Parse(saveData.planetGainMult),
+            planetStarGainPower = double.Parse(saveData.planetStarGainPower),
+            nova = double.Parse(saveData.nova),
 
             milestones = saveData.milestones,
         };
