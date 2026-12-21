@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 public class MainMenuManager : MonoBehaviour
 {
     private DataSaver dataSaver = new();
-    private GameObject settingsCanvas;
+    [SerializeField] private GameObject settingsCanvas;
 
     public void StartNewGame(string sceneName)
     {

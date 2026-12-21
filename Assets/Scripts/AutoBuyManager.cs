@@ -10,6 +10,24 @@ public class AutobuyManager : MonoBehaviour
     [SerializeField] private PlanetUpgrade planetUpgrade;
 
     [SerializeField] private AutobuyerUI[] autobuyerUIs;
+    public double StarUpgradeCost => starUpgrade != null ? starUpgrade.Cost : 0;
+
+    public void StopAutobuyers()
+    {
+        StopAllCoroutines();
+        foreach (Autobuyer buyer in manager.data.autobuyers)
+            buyer.isActive = false;
+    }
+
+    public void ResetAutobuyerUI()
+    {
+        foreach (AutobuyerUI ui in autobuyerUIs)
+        {
+            ui.unlockButton.SetActive(true);
+            ui.speedupButton.SetActive(true);
+        }
+        SetAutobuyerTexts();
+    }
 
     private void Awake()
     {
@@ -77,6 +95,7 @@ public class AutobuyManager : MonoBehaviour
             SetAutobuyerTexts();
             //Debug.Log($"stargain addittion autobuyer isactive == {manager.data.starGainAdditionAutobuyer.isActive} and needs to wait {manager.data.starGainAdditionAutobuyer.buyDelay} sec to buy {manager.data.starGainAdditionAutobuyer.buyAmount} upgrades");
             yield return new WaitForSeconds(autobuyer.buyDelay);
+            if (!autobuyer.isActive) yield break;
             for (int i = 0; i < autobuyer.buyAmount; i++)
             {
                 starUpgrade.UpgradeStarGainAddition();
@@ -99,6 +118,7 @@ public class AutobuyManager : MonoBehaviour
             SetAutobuyerTexts();
             //Debug.Log($"stargain addittion autobuyer isactive == {manager.data.starGainAdditionAutobuyer.isActive} and needs to wait {manager.data.starGainAdditionAutobuyer.buyDelay} sec to buy {manager.data.starGainAdditionAutobuyer.buyAmount} upgrades");
             yield return new WaitForSeconds(autobuyer.buyDelay);
+            if (!autobuyer.isActive) yield break;
             for (int i = 0; i < autobuyer.buyAmount; i++)
             {
                 starUpgrade.UpgradeProduceStarGainMult();
@@ -121,6 +141,7 @@ public class AutobuyManager : MonoBehaviour
             SetAutobuyerTexts();
             //Debug.Log($"stargain addittion autobuyer isactive == {manager.data.starGainAdditionAutobuyer.isActive} and needs to wait {manager.data.starGainAdditionAutobuyer.buyDelay} sec to buy {manager.data.starGainAdditionAutobuyer.buyAmount} upgrades");
             yield return new WaitForSeconds(autobuyer.buyDelay);
+            if (!autobuyer.isActive) yield break;
             for (int i = 0; i < autobuyer.buyAmount; i++)
             {
                 starUpgrade.IncreasePlanetGain();

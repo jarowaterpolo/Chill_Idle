@@ -573,6 +573,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4a79cbbe729e69149b77c69f49faff3f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuManager
+  settingsCanvas: {fileID: 1768213645}
 --- !u!4 &1454923542
 Transform:
   m_ObjectHideFlags: 0

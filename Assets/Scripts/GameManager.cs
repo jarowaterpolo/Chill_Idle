@@ -26,13 +26,19 @@ public class GameManager : MonoBehaviour
     [SerializeField] private GameObject novaTabButton;
 
     private AutobuyManager autoBuyManager;
+    private Coroutine multiplierProduction;
+    private bool isPaused;
+    private bool initialized;
+
     private void Awake()
     {
         SaveData saveData = dataSaver.LoadGameData().SaveData;
         data = DataConverter.FromSave(saveData);
-        SetStarGain();
+        autoBuyManager = FindAnyObjectByType<AutobuyManager>();
         ApplyOfflineProgress();
+        SetStarGain();
         Save();
+        initialized = true;
     }
 
     private void ApplyOfflineProgress()
@@ -43,15 +49,8 @@ public class GameManager : MonoBehaviour
         // The online production coroutines award progress once per second.
         double secondsAway = (nowTicks - data.lastSaveUtcTicks) / TimeSpan.TicksPerSecond;
         if (secondsAway <= 0) return;
-
-        double multiplierIncrease = data.produceStarGainMult ? data.starGainMultRate : 0;
-        double gainPerMultiplier = data.baseStarGain * data.planetStargainMult;
-
-        // Each second uses the current multiplier, then the multiplier increases.
-        double extraMultiplier = multiplierIncrease * secondsAway * (secondsAway - 1) / 2;
-        data.stars += gainPerMultiplier * (data.starGainMult * secondsAway + extraMultiplier);
-        data.starGainMult += multiplierIncrease * secondsAway;
-        SetStarGain();
+        double buyCost = autoBuyManager != null ? autoBuyManager.StarUpgradeCost : double.PositiveInfinity;
+        OfflineProgress.Apply(data, secondsAway, buyCost);
     }
     void Start()
     {
@@ -69,12 +68,10 @@ public class GameManager : MonoBehaviour
 
         StartCoroutine(CheckMilestones());
         
-        if (data.produceStarGainMult == true)
-        {
-            StartCoroutine(StarGainMultPerSecond());
-        }
+        RestoreMilestoneButtons();
+        if (data.produceStarGainMult) StartMultiplierProduction();
 
-        autoBuyManager.ActiveAutobuyerRestart();
+        if (autoBuyManager != null) autoBuyManager.ActiveAutobuyerRestart();
     }
 
     public IEnumerator StarGainPerSecond()
@@ -98,44 +95,54 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    public void StartMultiplierProduction()
+    {
+        if (multiplierProduction == null)
+            multiplierProduction = StartCoroutine(StarGainMultPerSecond());
+    }
+
+    private void StopMultiplierProduction()
+    {
+        if (multiplierProduction == null) return;
+        StopCoroutine(multiplierProduction);
+        multiplierProduction = null;
+    }
+
+    private void RestoreMilestoneButtons()
+    {
+        if (data.milestones[0]) planetTabButton.SetActive(true);
+        if (data.milestones[1]) AdvancedUpgrades.SetActive(true);
+        if (data.milestones[2]) novaTabButton.SetActive(true);
+    }
+
     private IEnumerator CheckMilestones()
     {
         while (true)
         {
             yield return null;
             //M0
-            if (data.stars >= 1e6)
+            if (!data.milestones[0] && data.stars >= 1e6)
             {
                 data.milestones[0] = true;
                 planetTabButton.SetActive(true);
                 Save();
             }
             //M1
-            if (data.stars >= 1e10)
+            if (!data.milestones[1] && data.stars >= 1e10)
             {
                 data.milestones[1] = true;
                 AdvancedUpgrades.SetActive(true);
                 Save();
             }
             //M2
-            if (data.planets >= 1e7)
+            if (!data.milestones[2] && data.planets >= 1e7)
             {
                 data.milestones[2] = true;
                 novaTabButton.SetActive(true);
                 Save();
             }
 
-            bool allMilestonesCompleted = true;
-            foreach (bool milestone in data.milestones)
-            {
-                if (!milestone)
-                {
-                    allMilestonesCompleted = false;
-                    break;
-                }
-            }
-
-            if (allMilestonesCompleted)
+            if (data.milestones[0] && data.milestones[1] && data.milestones[2])
             {
                 yield break;
             }
@@ -197,13 +204,14 @@ public class GameManager : MonoBehaviour
         data.produceStarGainMult = false;
         data.starGainMultRate = 0;
         data.starPlanetGainIncrease = 0;
-        StopCoroutine(StarGainMultPerSecond());
+        StopMultiplierProduction();
         SetStarGain();
         UpdateText();
     }
 
     public void ResetPlanets()
     {
+        if (autoBuyManager != null) autoBuyManager.StopAutobuyers();
         data.planets = 0;
         data.planetGainBonus = 0;
         data.planetGainMult = 1;
@@ -215,6 +223,7 @@ public class GameManager : MonoBehaviour
             new Autobuyer{ type = AutobuyerType.StarGainMultProducer, isActive = false, buyAmount = 1, buyDelay = 1f },
             new Autobuyer{ type = AutobuyerType.StarPlanetGain, isActive = false, buyAmount = 1, buyDelay = 1f }
         };
+        if (autoBuyManager != null) autoBuyManager.ResetAutobuyerUI();
         ResetStars();
     }
 
@@ -225,22 +234,33 @@ public class GameManager : MonoBehaviour
 
     private void OnApplicationPause(bool pause)
     {
-        if (pause)
+        if (!initialized) return;
+        if (pause && !isPaused)
         {
+            isPaused = true;
+            Save();
+        }
+        else if (!pause && isPaused)
+        {
+            isPaused = false;
+            ApplyOfflineProgress();
+            SetStarGain();
+            if (data.produceStarGainMult) StartMultiplierProduction();
+            UpdateText();
             Save();
         }
     }
 
     private void OnApplicationFocus(bool focus)
     {
-        if (!focus)
+        if (!focus && initialized && !isPaused)
         {
             Save();
         }
     }
     private void OnApplicationQuit()
     {
-        Save();
+        if (initialized && !isPaused) Save();
     }
 
     private void Save()

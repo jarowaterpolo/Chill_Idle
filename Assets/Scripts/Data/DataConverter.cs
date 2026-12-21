@@ -55,10 +55,14 @@ public static class DataConverter
             planetGainBonus = double.Parse(saveData.planetGainBonus),
             planetGainMult = double.Parse(saveData.planetGainMult),
             planetStarGainPower = double.Parse(saveData.planetStarGainPower),
-            nova = double.Parse(saveData.nova),
-
-            milestones = saveData.milestones,
+            nova = double.Parse(saveData.nova)
         };
+
+        if (saveData.milestones != null)
+        {
+            System.Array.Copy(saveData.milestones, data.milestones,
+                System.Math.Min(saveData.milestones.Length, data.milestones.Length));
+        }
 
         if (saveData.autobuyers != null)
         {

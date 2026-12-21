@@ -38,7 +38,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3050535606557060809, guid: 1402adc8089399947a760496e791a01d, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: UpgradeStarGainMult1
+      value: UpgradeStarGainMult
       objectReference: {fileID: 0}
     - target: {fileID: 3050535606557060809, guid: 1402adc8089399947a760496e791a01d, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName

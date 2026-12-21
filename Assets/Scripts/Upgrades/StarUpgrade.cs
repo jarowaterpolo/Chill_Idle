@@ -10,6 +10,7 @@ public class StarUpgrade : MonoBehaviour
     [SerializeField] private string upgradeDecription;
 
     private string _upgradeTextString;
+    public double Cost => cost;
 
     void Start()
     {
@@ -64,7 +65,7 @@ public class StarUpgrade : MonoBehaviour
         if (manager.data.produceStarGainMult == false)
         {
             manager.data.produceStarGainMult = true;
-            StartCoroutine(manager.StarGainMultPerSecond());
+            manager.StartMultiplierProduction();
         }
         manager.data.starGainMultRate += 1;
         manager.UpdateText();
