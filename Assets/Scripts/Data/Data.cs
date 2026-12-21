@@ -56,7 +56,7 @@ public class SaveData
     public long lastSaveUtcTicks;
 
     //notation
-    public notationType currentNotation;
+    public notationType currentNotation = notationType.shortend;
 
     //stars
     public string stars = "0";

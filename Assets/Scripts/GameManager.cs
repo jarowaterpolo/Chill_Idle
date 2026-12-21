@@ -24,6 +24,7 @@ public class GameManager : MonoBehaviour
 
     //nova
     [SerializeField] private GameObject novaTabButton;
+    [SerializeField] private TMP_Text novaText;
 
     private AutobuyManager autoBuyManager;
     private Coroutine multiplierProduction;
@@ -169,6 +170,10 @@ public class GameManager : MonoBehaviour
         var planetsString = textFormatter.ReturnText(data.currentNotation, data.planets);
 
         planetText.text = planetsString;
+
+        //nova
+        var novaString = textFormatter.ReturnText(data.currentNotation, data.nova);
+        novaText.text = novaString;
     }
 
 
